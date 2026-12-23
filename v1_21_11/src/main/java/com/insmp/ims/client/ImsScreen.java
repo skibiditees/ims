@@ -680,6 +680,13 @@ public final class ImsScreen extends Screen {
 		int titleX = settingsOpen ? panelX + 48 : panelX + sidebarWidth + 10;
 		String header = fitText(settingsOpen ? "Settings" : headerText(), Math.max(0, x1 - (settingsOpen ? 70 : 32) - titleX));
 		graphics.drawString(font, Component.literal(header).withStyle(style -> style.withColor(TEXT)), titleX, panelY + 8, TEXT, false);
+		if (!settingsOpen && !newChatOpen && scrollOffset > 0) {
+			int hintSpace = Math.max(0, x1 - 36 - titleX - font.width(header) - 8);
+			String scrollHint = fitText("Scroll for older messages", hintSpace);
+			if (!scrollHint.isEmpty()) {
+				graphics.drawString(font, Component.literal(scrollHint).withStyle(style -> style.withColor(MUTED)), x1 - 34 - font.width(scrollHint), panelY + 8, MUTED, false);
+			}
+		}
 		if (settingsOpen) {
 			graphics.fill(panelX + 1, panelY + 26, x1 - 1, y1 - 1, settingsSurfaceColor());
 			renderSettingsPanel(graphics, mouseX, mouseY);
@@ -1132,10 +1139,6 @@ public final class ImsScreen extends Screen {
 			y += lineHeight;
 		}
 
-		if (scrollOffset > 0) {
-			String hint = "Scroll for older messages";
-			graphics.drawString(font, Component.literal(hint).withStyle(style -> style.withColor(MUTED)), chatRight - font.width(hint), top, MUTED, false);
-		}
 	}
 
 	private static boolean sameError(ChatLine a, ChatLine b) {
