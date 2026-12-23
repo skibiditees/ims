@@ -1,0 +1,2 @@
+// Ims is built as two independent Fabric projects: v1_21_11 and v26_3.
+// Run: ./gradlew build

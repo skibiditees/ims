@@ -1,0 +1,11 @@
+.gradle/
+build/
+v1_21_11/build/
+v26_3/build/
+.ims-check/
+*.iml
+.idea/
+dist/
+.freebuff/
+.cloud-attachments/
+*.log

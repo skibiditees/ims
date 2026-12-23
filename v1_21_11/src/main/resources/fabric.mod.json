@@ -1,0 +1,23 @@
+{
+	"schemaVersion": 1,
+	"id": "ims",
+	"version": "${version}",
+	"name": "Ims",
+	"description": "Client-side nation chat and private messages for INsmp. Reads [Nation] titles from the player list and sends nation messages only through private /msg.",
+	"authors": [
+		"Ims"
+	],
+	"license": "MIT",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"com.insmp.ims.client.ImsClient"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~1.21.11",
+		"java": ">=21",
+		"fabric-api": "*"
+	}
+}
