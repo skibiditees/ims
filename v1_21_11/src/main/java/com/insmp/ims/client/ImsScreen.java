@@ -739,7 +739,7 @@ public final class ImsScreen extends Screen {
 		int rowY = panelY + 36;
 		int rowHeight = 32;
 
-		if (feedFilter != 2) {
+		if (feedFilter != 1) {
 			boolean nationSelected = state.getSelectedChannel().equals(ImsState.NATION_CHANNEL);
 			boolean nationHovered = isInside(mouseX, mouseY, rowX, rowY, rowWidth, rowHeight);
 			if (nationSelected) {
@@ -852,7 +852,7 @@ public final class ImsScreen extends Screen {
 	}
 
 	private int dmRowsTop() {
-		return panelY + 36 + (feedFilter == 2 ? 0 : 32 + 8) + 12;
+		return panelY + 36 + (feedFilter == 1 ? 0 : 32 + 8) + 12;
 	}
 
 	private List<String> displayedDmChannels() {
@@ -1048,7 +1048,7 @@ public final class ImsScreen extends Screen {
 		int bottom = chatBottom();
 		int textWidth = chatRight - chatLeft;
 
-		if (feedFilter == 2 && channel.equals(ImsState.NATION_CHANNEL)) {
+		if (feedFilter == 1 && channel.equals(ImsState.NATION_CHANNEL)) {
 			graphics.drawString(font, Component.literal("Select a chat on the left.").withStyle(style -> style.withColor(MUTED)), chatLeft, bottom - 14, MUTED, false);
 			messageMaxScroll = 0;
 			resetMessageScroll();
@@ -1416,7 +1416,7 @@ public final class ImsScreen extends Screen {
 			chatMenuChannel = null;
 		}
 		if (event.button() == 1) {
-			if (feedFilter != 2 && isInside(mx, my, panelX + 6, panelY + 36, sidebarWidth - 12, 32)) {
+			if (feedFilter != 1 && isInside(mx, my, panelX + 6, panelY + 36, sidebarWidth - 12, 32)) {
 				state.toggleChannelMuted(ImsState.NATION_CHANNEL);
 				return true;
 			}
@@ -1459,7 +1459,7 @@ public final class ImsScreen extends Screen {
 			}
 		}
 		if (!settingsOpen && event.button() == 0) {
-			for (int i = 0; i < 3; i++) {
+			for (int i = 0; i < 2; i++) {
 				if (isInside(event.x(), event.y(), filterTabRect(i))) {
 					setFeedFilter(i);
 					return true;
@@ -1577,7 +1577,7 @@ public final class ImsScreen extends Screen {
 		int rowY = panelY + 36;
 		int rowHeight = 32;
 
-		if (feedFilter != 2 && isInside(mouseX, mouseY, rowX, rowY, rowWidth, rowHeight)) {
+		if (feedFilter != 1 && isInside(mouseX, mouseY, rowX, rowY, rowWidth, rowHeight)) {
 			selectChannel(ImsState.NATION_CHANNEL);
 			return true;
 		}
@@ -1612,7 +1612,7 @@ public final class ImsScreen extends Screen {
 	private boolean isChatsToggleAt(double mouseX, double mouseY) {
 		int rowX = panelX + 6;
 		int rowWidth = sidebarWidth - 12;
-		int headingY = panelY + 36 + (feedFilter == 2 ? 0 : 32 + 8);
+		int headingY = panelY + 36 + (feedFilter == 1 ? 0 : 32 + 8);
 		return isInside(mouseX, mouseY, rowX + rowWidth - 16, headingY - 3, 18, 15)
 				|| isInside(mouseX, mouseY, rowX, headingY - 3, rowWidth - 18, 15);
 	}
@@ -1721,9 +1721,9 @@ public final class ImsScreen extends Screen {
 	private int[] filterTabRect(int index) {
 		int left = panelX + sidebarWidth + 10;
 		int right = panelX + panelWidth - 10;
-		int w = Math.max(1, (right - left) / 3);
+		int w = Math.max(1, (right - left) / 2);
 		int x = left + index * w;
-		int width = index == 2 ? (right - x) : w - 2;
+		int width = index == 1 ? (right - x) : w - 2;
 		return new int[]{x, panelY + 27, width, 12};
 	}
 
@@ -1732,9 +1732,7 @@ public final class ImsScreen extends Screen {
 		if (newChatOpen) {
 			closeNewChatPicker();
 		}
-		if (filter == 1) {
-			selectChannel(ImsState.NATION_CHANNEL);
-		} else if (filter == 2 && state.getSelectedChannel().equals(ImsState.NATION_CHANNEL)) {
+		if (filter == 1 && state.getSelectedChannel().equals(ImsState.NATION_CHANNEL)) {
 			List<String> chats = state.getDmChannels();
 			if (!chats.isEmpty()) {
 				selectChannel(chats.get(0));
@@ -1743,7 +1741,7 @@ public final class ImsScreen extends Screen {
 	}
 
 	private void renderFilterTabs(GuiGraphics graphics, int mouseX, int mouseY) {
-		String[] labels = {"All", "Nation", "DMs"};
+		String[] labels = {"All", "DMs"};
 		for (int i = 0; i < labels.length; i++) {
 			int[] r = filterTabRect(i);
 			boolean active = feedFilter == i;

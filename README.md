@@ -20,7 +20,7 @@ Both need Fabric Loader 0.20.1 or newer and Fabric API. Do not install both at o
 7. Messages show each sender's skin head and name. Middle-click a message to set a reply quote; a reply bar appears above the message box with an `x` to clear it. Right-click a message to copy it, or click the copy icon that appears at the right of the message row on hover.
 8. Use a chat's `...` menu to pin, clear, rename (group chats only), manage members (groups), mute, or delete it. Pinned chats appear first, then chats with unread messages, then the most recently active chats. Rename opens a small dialog with Save and Cancel. Right-click the nation row to mute or unmute the nation chat.
 9. Click the gear icon for settings: mute notifications, message sound, sound style (Orb, Bell, Chime, Bass), volume slider, and theme.
-10. Use the tabs above the search box to switch the view between `All`, `Nation`, and `DMs`. Use the search box to filter the current chat. Scroll the message list and the player list with smooth scrolling. Opening a chat with unread messages shows a `New messages` divider.
+10. Use the tabs above the search box to switch the view between `All` and `DMs`. Use the search box to filter the current chat. Scroll the message list and the player list with smooth scrolling. Opening a chat with unread messages shows a `New messages` divider.
 10a. Chats are saved per server in `config/ims/servers/<server>/chats.dat`. The old single `config/ims/chats.dat` is copied to the first server you join.
 11. Drag the title bar to move the window. Drag the bottom-right corner to resize it.
 12. When Ims is closed, new messages show a short sliding notice with the sender's skin head. Press `N` to read them. Notifications and their sound can be toggled in Settings. Muted chats do not show banners or play the message sound.
@@ -79,7 +79,7 @@ The jars are written to `v1_21_11/build/libs/` and `v26_3/build/libs/`. Shared c
 
 ### Added after the UI polish pass
 
-- Filter tabs `All`, `Nation`, `DMs` above the search box.
+- Filter tabs `All` and `DMs` above the search box.
 - Reply preview bar above the message box with a clear `x`.
 - `New messages` divider when opening a chat with unread messages.
 - Group `Members` dialog to add or remove group members.

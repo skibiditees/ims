@@ -35,7 +35,7 @@
 27. Pin icon is smaller (10 px) and sits on the first line beside the three-dot button. The chat name is clipped before the pin. The message preview line now uses the full row width and is no longer covered by the pin.
 28. Error cards draw one border around the whole error message. No red divider line between wrapped rows.
 29. Each error card has a small `x` button at its top right. Click it to dismiss that error.
-30. In-chat filter tabs (`All`, `Nation`, `DMs`) above the search box. `Nation` shows only the nation chat; `DMs` hides the nation row and shows the chat list.
+30. In-chat filter tabs (`All`, `DMs`) above the search box. `DMs` hides the nation row and shows the chat list.
 31. Reply preview bar above the message box shows the quoted sender and text, with an `x` to clear it. Middle-click a message to set it; the quote is still added to the sent message.
 32. Unread marker: opening a chat with unread messages shows a `New messages` divider before the first unread message.
 33. Group member management: group chat menu has `Members`. The dialog lists members, lets you remove a member with `x`, and add a player with the text box and `Add` button. `Done` or Esc closes it. Removing down to one member turns the group into a direct chat.
