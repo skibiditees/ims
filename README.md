@@ -31,6 +31,9 @@ Both need Fabric Loader 0.20.1 or newer and Fabric API. Do not install both at o
 The mod reads the first known title in square brackets from the player list display name, team prefix/suffix, public chat, and your own display name.
 
 Known titles: Savanna, Cherry, Taiga, Snow, Forest, Mushroom, Dark Forest, Plains, Jungle, Swamp, Desert, Mesa, Meadows.
+## Download
+
+Downloadable jar can be found in https://github.com/skibiditees/ims/releases
 
 Names are matched without case sensitivity. If your title is not found, Ims shows `Nation: unknown title` and will not send nation messages.
 
@@ -40,32 +43,4 @@ A nation message is sent as one private vanilla `/msg` to each online player who
 
 Players without Ims get a normal private message with an `[Ims]` prefix. If someone from another nation sends a message with an `[Ims]` prefix, Ims puts it in Direct Messages, not in your nation chat.
 
-## Build
 
-Uses Gradle 9.8.2 and Java 25 to run Gradle.
-
-```bash
-./gradlew build
-```
-
-The jars are written to `v1_21_11/build/libs/` and `v26_3/build/libs/`. Shared code is in `shared/src/main/java`; the small version layers are in `v1_21_11` and `v26_3`.
-
-## Current progress and handoff
-
-### Done
-
-- `Find / New chat` has a searchable player field. The field is not part of the player list.
-- The local player is excluded from the recipient list. Group conversations appear in the sidebar.
-- Sidebar rows show separate, clipped name and message-preview lines.
-- The nation header shows only the nation name. Settings is a separate Ims page with the same translucent panel as the inbox.
-- Global Settings contains notification/sound toggles and appearance/theme choices. Per-conversation pin, clear, rename (groups), and delete actions live in the conversation's three-dot menu.
-- The sidebar heading is `Chats`, with a small `+` button that opens `Find / New chat`.
-- The `Type /msg in chat` empty-sidebar hint is removed.
-- The header settings gear uses a pixel drawing inside its click area. A custom SVG gear is still being designed for review and has not been integrated.
-- The nation row has a divider below it. Delete confirmation titles are fitted using bold-text width so they stay within the dialog.
-- Rename is now offered only for group conversations; individual chats cannot be renamed.
-- Unread chats sort below pinned chats and above other conversations.
-- Middle-clicking a message inserts a quoted reply in the composer. Right-click copying remains available.
-- Each conversation row has a clickable pixel pushpin beside its three-dot menu. It toggles the saved pin state, shows a hollow/filled center, and pops briefly on click.
-- Notification banners were already implemented for messages received while Ims is closed; Settings already had notification and sound toggles.
-- Offline sends and other Ims validation failures appear in a red outlined error card.
