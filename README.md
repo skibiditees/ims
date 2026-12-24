@@ -1,5 +1,5 @@
 # Ims
-
+skibs all over the place*
 Client-side Fabric mod for INsmp nation chat and direct messages.
 
 ## Files
@@ -69,27 +69,3 @@ The jars are written to `v1_21_11/build/libs/` and `v26_3/build/libs/`. Shared c
 - Each conversation row has a clickable pixel pushpin beside its three-dot menu. It toggles the saved pin state, shows a hollow/filled center, and pops briefly on click.
 - Notification banners were already implemented for messages received while Ims is closed; Settings already had notification and sound toggles.
 - Offline sends and other Ims validation failures appear in a red outlined error card.
-
-### Still to check in-game
-
-- Open Settings and check the gear, Back button, and controls.
-- Open `Chats` and the `+` button, then check the player picker and search field.
-- Check an empty conversation list and confirm no old hint is shown.
-- Confirm rename is available only for group conversations and the delete title fits on narrow screens.
-
-### Added after the UI polish pass
-
-- Filter tabs `All` and `DMs` above the search box.
-- Reply preview bar above the message box with a clear `x`.
-- `New messages` divider when opening a chat with unread messages.
-- Group `Members` dialog to add or remove group members.
-- Settings: `Sound style` (Orb, Bell, Chime, Bass) and a `Volume` slider.
-- Per-chat mute (`Mute chat` / `Unmute chat`); right-click the nation row to mute the nation chat.
-- Chats are saved per server under `config/ims/servers/<server>/chats.dat`.
-
-### Remaining work
-
-- Build both version JARs and check the new features in-game.
-- Check whether server-specific whisper rejection text needs additional matching for the red error cards.
-
-Group messages are sent as individual vanilla `/msg` whispers. A recipient sees them in their Ims inbox; they only appear in that recipient's group view if they have opened a matching group conversation.
