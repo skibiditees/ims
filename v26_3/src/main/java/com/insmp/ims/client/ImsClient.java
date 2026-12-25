@@ -217,39 +217,40 @@ public final class ImsClient implements ClientModInitializer {
 		Path serversDir = configDir.resolve("servers");
 		Path serverFile = serversDir.resolve(key).resolve("chats.dat");
 		STATE.clearChatsForNewServer();
-		if (Files.isRegularFile(serverFile)) {
-			ImsStorage.load(serverFile, STATE);
+		List<Path> oldFiles = findOldServerFiles(serversDir, key);
+		if (Files.isRegularFile(serverFile) || !oldFiles.isEmpty()) {
+			// Load the old port folders and the current file as one chat history.
+			List<Path> files = new java.util.ArrayList<>(oldFiles);
+			if (Files.isRegularFile(serverFile)) {
+				files.add(serverFile);
+			}
+			ImsStorage.loadMerged(files, STATE);
 			dataFile = serverFile;
+			if (!oldFiles.isEmpty()) {
+				ImsStorage.save(serverFile, STATE);
+			}
 		} else {
-			Path oldFile = findOldServerFile(serversDir, key);
-			if (oldFile != null) {
-				// Old folders used the address with the port; reuse the newest one.
-				ImsStorage.load(oldFile, STATE);
+			Path legacy = configDir.resolve("chats.dat");
+			if (Files.isRegularFile(legacy) && !Files.isDirectory(serversDir)) {
+				// First run with per-server files: move the old single file into this server's folder.
+				ImsStorage.load(legacy, STATE);
 				dataFile = serverFile;
 				ImsStorage.save(serverFile, STATE);
 			} else {
-				Path legacy = configDir.resolve("chats.dat");
-				if (Files.isRegularFile(legacy) && !Files.isDirectory(serversDir)) {
-					// First run with per-server files: move the old single file into this server's folder.
-					ImsStorage.load(legacy, STATE);
-					dataFile = serverFile;
-					ImsStorage.save(serverFile, STATE);
-				} else {
-					dataFile = serverFile;
-				}
+				dataFile = serverFile;
 			}
 		}
 	}
 
 	/**
-	 * Finds a chat file saved by an older Ims version that used the address with the port.
+	 * Finds all chat files saved by an older Ims version that used the address with the port.
+	 * They are returned from the oldest to the newest so the newest settings win.
 	 */
-	private static Path findOldServerFile(Path serversDir, String key) {
+	private static List<Path> findOldServerFiles(Path serversDir, String key) {
+		List<Path> found = new java.util.ArrayList<>();
 		if (!Files.isDirectory(serversDir)) {
-			return null;
+			return found;
 		}
-		Path newest = null;
-		long newestTime = Long.MIN_VALUE;
 		try (java.util.stream.Stream<Path> dirs = Files.list(serversDir)) {
 			for (Path dir : (Iterable<Path>) dirs::iterator) {
 				String name = dir.getFileName().toString();
@@ -257,18 +258,20 @@ public final class ImsClient implements ClientModInitializer {
 					continue;
 				}
 				Path file = dir.resolve("chats.dat");
-				if (!Files.isRegularFile(file)) {
-					continue;
-				}
-				long time = Files.getLastModifiedTime(file).toMillis();
-				if (time > newestTime) {
-					newestTime = time;
-					newest = file;
+				if (Files.isRegularFile(file)) {
+					found.add(file);
 				}
 			}
 		} catch (Exception ignored) {
 		}
-		return newest;
+		found.sort((a, b) -> {
+			try {
+				return Long.compare(Files.getLastModifiedTime(a).toMillis(), Files.getLastModifiedTime(b).toMillis());
+			} catch (Exception ignored) {
+				return 0;
+			}
+		});
+		return found;
 	}
 
 	private static void prepare() {

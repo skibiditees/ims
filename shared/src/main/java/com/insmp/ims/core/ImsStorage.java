@@ -23,24 +23,24 @@ public final class ImsStorage {
 	}
 
 	public static void load(Path file, ImsState state) {
-		if (file == null || !Files.isRegularFile(file)) {
+		if (file == null) {
 			return;
 		}
+		loadMerged(List.of(file), state);
+	}
+
+	/**
+	 * Loads one or more chat files into the state as one chat history. Messages from all
+	 * files are combined, sorted by time and added only once. Settings come from the last file.
+	 */
+	public static void loadMerged(List<Path> files, ImsState state) {
+		List<String[]> lines = new ArrayList<>();
+		for (Path file : files) {
+			read(file, lines);
+		}
 		state.beginLoad();
-		try (BufferedReader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
-			String header = reader.readLine();
-			if (!HEADER.equals(header)) {
-				return;
-			}
-			String line;
-			while ((line = reader.readLine()) != null) {
-				if (line.isEmpty()) {
-					continue;
-				}
-				String[] parts = line.split("\t", -1);
-				for (int i = 0; i < parts.length; i++) {
-					parts[i] = unescape(parts[i]);
-				}
+		try {
+			for (String[] parts : lines) {
 				if (parts[0].equals("S") && parts.length >= 3) {
 					state.setNotificationsMutedNoSave("1".equals(parts[1]));
 					state.setSoundEnabledNoSave("1".equals(parts[2]));
@@ -66,7 +66,11 @@ public final class ImsStorage {
 						}
 					}
 					state.putConversation(parts[1], participants, parts[2], "1".equals(parts[3]));
-				} else if (parts[0].equals("M") && parts.length >= 6) {
+				}
+			}
+			List<Message> messages = new ArrayList<>();
+			for (String[] parts : lines) {
+				if (parts[0].equals("M") && parts.length >= 6) {
 					long timestamp;
 					try {
 						timestamp = Long.parseLong(parts[2]);
@@ -80,13 +84,49 @@ public final class ImsStorage {
 						kind = ChatLine.LineKind.DM;
 					}
 					String text = parts.length >= 7 ? parts[6] : "";
-					state.putLoadedLine(parts[1], new ChatLine(timestamp, kind, parts[5], text, "1".equals(parts[4])));
+					messages.add(new Message(parts[1], new ChatLine(timestamp, kind, parts[5], text, "1".equals(parts[4]))));
 				}
 			}
-		} catch (IOException | RuntimeException ignored) {
-			// Keep the chats that were already loaded.
+			messages.sort((a, b) -> Long.compare(a.line().timestamp(), b.line().timestamp()));
+			java.util.Set<String> seen = new java.util.HashSet<>();
+			for (Message message : messages) {
+				ChatLine line = message.line();
+				String id = message.channel() + "\t" + line.timestamp() + "\t" + line.kind() + "\t" + line.mine() + "\t" + line.sender() + "\t" + line.text();
+				if (!seen.add(id)) {
+					continue;
+				}
+				state.putLoadedLine(message.channel(), line);
+			}
 		} finally {
 			state.endLoad();
+		}
+	}
+
+	private record Message(String channel, ChatLine line) {
+	}
+
+	private static void read(Path file, List<String[]> out) {
+		if (file == null || !Files.isRegularFile(file)) {
+			return;
+		}
+		try (BufferedReader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
+			String header = reader.readLine();
+			if (!HEADER.equals(header)) {
+				return;
+			}
+			String line;
+			while ((line = reader.readLine()) != null) {
+				if (line.isEmpty()) {
+					continue;
+				}
+				String[] parts = line.split("\t", -1);
+				for (int i = 0; i < parts.length; i++) {
+					parts[i] = unescape(parts[i]);
+				}
+				out.add(parts);
+			}
+		} catch (IOException | RuntimeException ignored) {
+			// Keep the lines read so far.
 		}
 	}
 

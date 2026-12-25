@@ -42,7 +42,7 @@
 34. Settings now has a `Sound style` option (Orb, Bell, Chime, Bass) and a `Volume` slider (0-100%).
 35. Per-chat mute: `Mute chat` / `Unmute chat` in the chat menu. Right-click the nation row to mute or unmute the nation chat. Muted chats show `Muted` and do not show banners or play the message sound. Groups of 5+ saved in the group member dialog stay available.
 36. Chats are stored per server: `config/ims/servers/<server>/chats.dat`. The old `chats.dat` is copied to the first server joined after this update.
-37. Server chat folders ignore the port: different ports of the same server share one chat history. Old port-named folders are reused.
+37. Server chat folders ignore the port: different ports of the same server share one chat history. All old port-named folders for that server are merged into one file.
 38. Version changed to 1.1.
 
 ## Not wanted
