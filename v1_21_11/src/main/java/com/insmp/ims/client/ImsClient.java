@@ -203,7 +203,10 @@ public final class ImsClient implements ClientModInitializer {
 			String raw = "unknown";
 			try {
 				java.net.SocketAddress address = connection.getConnection().getRemoteAddress();
-				if (address != null) {
+				if (address instanceof java.net.InetSocketAddress inet) {
+					// Drop the port so all ports of the same server use one chat history.
+					raw = inet.getAddress() != null ? inet.getAddress().getHostAddress() : inet.getHostString();
+				} else if (address != null) {
 					raw = address.toString();
 				}
 			} catch (Exception ignored) {
@@ -213,22 +216,61 @@ public final class ImsClient implements ClientModInitializer {
 				key = key.substring(0, 64);
 			}
 		}
-		Path serverFile = configDir.resolve("servers").resolve(key).resolve("chats.dat");
+		Path serversDir = configDir.resolve("servers");
+		Path serverFile = serversDir.resolve(key).resolve("chats.dat");
 		STATE.clearChatsForNewServer();
 		if (Files.isRegularFile(serverFile)) {
 			ImsStorage.load(serverFile, STATE);
 			dataFile = serverFile;
 		} else {
-			Path legacy = configDir.resolve("chats.dat");
-			if (Files.isRegularFile(legacy) && !Files.isDirectory(configDir.resolve("servers"))) {
-				// First run with per-server files: move the old single file into this server's folder.
-				ImsStorage.load(legacy, STATE);
+			Path oldFile = findOldServerFile(serversDir, key);
+			if (oldFile != null) {
+				// Old folders used the address with the port; reuse the newest one.
+				ImsStorage.load(oldFile, STATE);
 				dataFile = serverFile;
 				ImsStorage.save(serverFile, STATE);
 			} else {
-				dataFile = serverFile;
+				Path legacy = configDir.resolve("chats.dat");
+				if (Files.isRegularFile(legacy) && !Files.isDirectory(serversDir)) {
+					// First run with per-server files: move the old single file into this server's folder.
+					ImsStorage.load(legacy, STATE);
+					dataFile = serverFile;
+					ImsStorage.save(serverFile, STATE);
+				} else {
+					dataFile = serverFile;
+				}
 			}
 		}
+	}
+
+	/**
+	 * Finds a chat file saved by an older Ims version that used the address with the port.
+	 */
+	private static Path findOldServerFile(Path serversDir, String key) {
+		if (!Files.isDirectory(serversDir)) {
+			return null;
+		}
+		Path newest = null;
+		long newestTime = Long.MIN_VALUE;
+		try (java.util.stream.Stream<Path> dirs = Files.list(serversDir)) {
+			for (Path dir : (Iterable<Path>) dirs::iterator) {
+				String name = dir.getFileName().toString();
+				if (!Files.isDirectory(dir) || !name.contains(key) || !name.matches(".*_\\d+")) {
+					continue;
+				}
+				Path file = dir.resolve("chats.dat");
+				if (!Files.isRegularFile(file)) {
+					continue;
+				}
+				long time = Files.getLastModifiedTime(file).toMillis();
+				if (time > newestTime) {
+					newestTime = time;
+					newest = file;
+				}
+			}
+		} catch (Exception ignored) {
+		}
+		return newest;
 	}
 
 	private static void prepare() {
